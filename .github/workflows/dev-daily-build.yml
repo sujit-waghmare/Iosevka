@@ -11,14 +11,9 @@ on:
 
 jobs:
   build:
-    name: Build ${{ matrix.fontName }} font
+    name: Build SujitOwnsHandwriting font
     if: github.repository == 'sujit-waghmare/Iosevka'
     runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        fontName: ["Iosevka", "IosevkaSlab", "IosevkaAile", "IosevkaEtoile"]
 
     steps:
       # Checkout repository into `iosevka` sub directory
@@ -26,6 +21,7 @@ jobs:
         with:
           path: iosevka
           ref: dev
+          fetch-depth: 0
 
       - name: Use Node.js
         uses: actions/setup-node@v6
@@ -40,15 +36,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ttfautohint
 
-      - name: Build Font ${{ matrix.fontName }}
+      - name: Allow git in workspace
+        shell: bash
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE/iosevka"
+
+      - name: Build SujitOwnsHandwriting font
         shell: bash
         working-directory: iosevka
         run: |
+          cp ../private-build-plans.toml . 2>/dev/null || true
           npm install
           npm run build -- ttf::SujitOwnsHandwriting
 
       - name: Upload Font Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ttc-${{ matrix.fontName }}
-          path: iosevka/dist/.ttc/${{ matrix.fontName }}/
+          name: SujitOwnsHandwriting-ttf
+          path: iosevka/dist/
